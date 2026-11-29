@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://www.keivalya.com/">
     <meta property="og:title" content="Keivalya Pandya">
     <meta property="og:description" content="Keivalya Pandya builds and evaluates foundation models for robots, from VLAs to world action models. MS Robotics at Northeastern.">
-    <meta property="og:image" content="https://www.keivalya.com/assets/keivalya-og.jpg">
+    <meta property="og:image" content="https://www.keivalya.com/assets/me/og.jpg">
     <meta property="og:image:alt" content="Keivalya Pandya">
     <meta property="og:url" content="https://www.keivalya.com/">
     <meta property="og:type" content="website">
@@ -29,7 +29,7 @@
     <meta name="twitter:creator" content="@keivalyap">
     <meta name="twitter:title" content="Keivalya Pandya">
     <meta name="twitter:description" content="Keivalya Pandya builds and evaluates foundation models for robots, from VLAs to world action models. MS Robotics at Northeastern.">
-    <meta name="twitter:image" content="https://www.keivalya.com/assets/keivalya-og.jpg">
+    <meta name="twitter:image" content="https://www.keivalya.com/assets/me/og.jpg">
     <meta name="twitter:image:alt" content="Keivalya Pandya">
     <script type="application/ld+json">
     {
@@ -50,7 +50,7 @@
                 "familyName": "Pandya",
                 "alternateName": ["Keivalya", "Kaivalya Pandya"],
                 "url": "https://www.keivalya.com/",
-                "image": "https://www.keivalya.com/assets/keivalya-og.jpg",
+                "image": "https://www.keivalya.com/assets/me/og.jpg",
                 "jobTitle": "Robot Learning Researcher",
                 "description": "Builds and evaluates foundation models for robots, from Vision-Language-Action models to World Action Models.",
                 "affiliation": { "@type": "CollegeOrUniversity", "name": "Northeastern University" },
@@ -144,28 +144,36 @@
             </p>
             <p class="hero-note" id="bio-text">I build robots so they work, and I play! 🤖🧠🦾</p>
         </div>
-        <img src="assets/keivalya-hero.jpg" alt="Keivalya Pandya" class="hero-img" id="hero-portrait" width="200" height="240" fetchpriority="high">
+        <img src="assets/me/hero-1.jpg" alt="Keivalya Pandya in front of autumn foliage" class="hero-img" id="hero-portrait" width="200" height="240" fetchpriority="high">
         <script>
             (function () {
                 var photos = [
-                    'assets/keivalya-hero.jpg',
-                    'assets/me/hero-1.jpg',
-                    'assets/me/hero-2.jpg',
-                    'assets/me/hero-3.jpg'
+                    ['assets/me/hero-1.jpg', 'Keivalya Pandya in front of autumn foliage'],
+                    ['assets/me/hero-2.jpg', 'Keivalya Pandya on a mountain overlook'],
+                    ['assets/me/hero-3.jpg', 'Keivalya Pandya by a lake'],
+                    ['assets/me/hero-4.jpg', 'Keivalya Pandya under a rainbow'],
+                    ['assets/me/hero-5.jpg', 'Keivalya Pandya with the Boston skyline at dusk'],
+                    ['assets/me/hero-6.jpg', 'Keivalya Pandya standing on a boulder, looking up at a plane'],
+                    ['assets/me/hero-7.jpg', 'Keivalya Pandya with a Spot robot at MassRobotics'],
+                    ['assets/me/hero-8.jpg', 'Keivalya Pandya next to the camera head of a Stretch 3 robot'],
+                    ['assets/me/hero-9.jpg', 'Keivalya Pandya at Twin Peaks with San Francisco lit up at night']
                 ];
                 var img = document.getElementById('hero-portrait');
                 if (!img) return;
+                function show(i) {
+                    img.src = photos[i][0];
+                    img.alt = photos[i][1];
+                    try { sessionStorage.setItem('heroPhotoIdx', String(i)); } catch (e) { }
+                }
                 var last = -1;
                 try { last = parseInt(sessionStorage.getItem('heroPhotoIdx'), 10); } catch (e) { }
                 var idx;
                 do { idx = Math.floor(Math.random() * photos.length); }
                 while (photos.length > 1 && idx === last);
-                img.src = photos[idx];
-                try { sessionStorage.setItem('heroPhotoIdx', String(idx)); } catch (e) { }
+                show(idx);
                 window.cycleHeroPhoto = function () {
                     idx = (idx + 1) % photos.length;
-                    img.src = photos[idx];
-                    try { sessionStorage.setItem('heroPhotoIdx', String(idx)); } catch (e) { }
+                    show(idx);
                 };
             })();
         </script>
