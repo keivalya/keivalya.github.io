@@ -22,7 +22,7 @@
         '%cHey, you opened the console. 👋',
         'font-size:14px;font-weight:600'
     );
-    console.log('Since you are here: try the Konami code, type "vla", "wam", "rl" or "sudo", click my photo, or flip the theme a lot.');
+    console.log('Since you are here: try the Konami code, type "vla", "wam", "rl" or "sudo", double-click my photo, or flip the theme a lot.');
 
     // 2. Konami code -> a little robot rolls across the screen.
     // 3. Typing "vla", "wam", "rl" or "sudo" anywhere -> a one-liner.
@@ -68,26 +68,6 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
-        // 4. Click the photo.
-        var img = document.querySelector('.hero-img');
-        var lines = [
-            'Human confirmed. Not a robot. Probably.',
-            'Ouch. That was my face.',
-            'Still human. Passed the CAPTCHA this morning.',
-            'Running face-detection on you too, just so you know.',
-            'Okay, you win. Go read pico-WAM instead.'
-        ];
-        var n = 0;
-        if (img) {
-            img.style.cursor = 'pointer';
-            img.addEventListener('click', function () {
-                img.classList.remove('egg-wiggle');
-                void img.offsetWidth;
-                img.classList.add('egg-wiggle');
-                toast(lines[n++ % lines.length]);
-            });
-        }
-
         // 6. Flip the theme switch a lot.
         var themeBtn = document.getElementById('theme-toggle');
         var flips = [];
