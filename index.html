@@ -103,7 +103,13 @@
         })();
     </script>
     <div class="top-controls">
-        <button type="button" id="cmd-trigger" class="cmd-trigger" aria-label="Open command palette">&#8984;K</button>
+        <button type="button" id="cmd-trigger" class="cmd-trigger" aria-label="Open command palette">
+            <span class="cmd-trigger-keys">&#8984;K</span>
+            <svg class="cmd-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="M20 20l-4.2-4.2"></path>
+            </svg>
+        </button>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>

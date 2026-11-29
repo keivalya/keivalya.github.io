@@ -222,7 +222,10 @@
         const trigger = document.getElementById('cmd-trigger');
         if (trigger) {
             const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
-            trigger.innerHTML = isMac ? '&#8984;K' : 'Ctrl K';
+            const keys = trigger.querySelector('.cmd-trigger-keys');
+            if (keys) keys.textContent = isMac ? '⌘K' : 'Ctrl K';
+            // Touch devices show a search icon instead of the shortcut.
+            if (matchMedia('(hover: none) and (pointer: coarse)').matches) trigger.setAttribute('aria-label', 'Search');
             trigger.addEventListener('click', open);
         }
     });
