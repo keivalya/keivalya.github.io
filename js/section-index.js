@@ -48,14 +48,10 @@
         });
         marker.style.transform = `translateY(${active.item.offsetTop}px)`;
     }
-    const observer = new IntersectionObserver(entries => {
-        const visible = entries.filter(entry => entry.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length) setActive(visible[0].target);
-    }, { rootMargin: '-16% 0px -72% 0px', threshold: 0 });
-    sections.forEach(section => observer.observe(section));
     const intro = document.querySelector('.hero');
     function updateVisibility() {
+        const current = sections.filter(section => section.getBoundingClientRect().top <= innerHeight * .2).at(-1);
+        if (current && current !== activeSection) setActive(current);
         const visible = intro ? intro.getBoundingClientRect().bottom < 24 : scrollY > 24;
         document.body.classList.toggle('has-scrolled-intro', visible);
         if (visible && !activeSection) setActive(sections[0]);

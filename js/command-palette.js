@@ -2,6 +2,8 @@
 (() => {
     let overlay, dialog, input, listEl, activeIndex = 0, filtered = [], lastFocus = null;
 
+    const backgroundState = new Map();
+
     function getSections() {
         return [...document.querySelectorAll('body > .container > section')]
             .map(section => {
@@ -12,7 +14,11 @@
                     group: '',
                     label,
                     keywords: label.toLowerCase(),
-                    run: () => section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    run: () => {
+                        section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+                        section.tabIndex = -1;
+                        section.focus({ preventScroll: true });
+                    }
                 };
             })
             .filter(Boolean);
@@ -98,9 +104,9 @@
         overlay.innerHTML = `
             <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
                 <div class="cmd-head">
-                    <input type="text" class="cmd-input" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" aria-label="Search commands">
+                    <input role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="cmd-results" type="text" class="cmd-input" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" aria-label="Search commands">
                 </div>
-                <div class="cmd-list" role="listbox"></div>
+                <div id="cmd-results" class="cmd-list" role="listbox" aria-label="Commands"></div>
             </div>
         `;
         dialog = overlay.querySelector('.cmd-dialog');
@@ -111,13 +117,23 @@
             if (e.target === overlay) close();
         });
 
+        overlay.addEventListener('wheel', event => {
+            if (!event.target.closest('.cmd-list')) event.preventDefault();
+        }, { passive: false });
+        overlay.addEventListener('touchmove', event => {
+            if (!event.target.closest('.cmd-list')) event.preventDefault();
+        }, { passive: false });
+
         input.addEventListener('input', () => {
             activeIndex = 0;
             render();
         });
 
         input.addEventListener('keydown', e => {
-            if (e.key === 'ArrowDown') {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                input.focus();
+            } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 if (filtered.length) {
                     activeIndex = (activeIndex + 1) % filtered.length;
@@ -149,7 +165,8 @@
             : all;
 
         if (!filtered.length) {
-            listEl.innerHTML = '<div class="cmd-empty">No matching commands.</div>';
+            input.removeAttribute('aria-activedescendant');
+            listEl.innerHTML = '<div class="cmd-empty" role="status">No matching commands.</div>';
             return;
         }
 
@@ -160,11 +177,13 @@
             }
             const active = idx === activeIndex ? ' is-active' : '';
             const hint = cmd.hint ? `<span class="cmd-hint">${cmd.hint}</span>` : '';
-            html += `<button type="button" class="cmd-item${active}" role="option" data-idx="${idx}"><span>${cmd.label}</span>${hint}</button>`;
+            html += `<button type="button" class="cmd-item${active}" role="option" id="cmd-option-${idx}" tabindex="-1" aria-selected="${idx === activeIndex}" data-idx="${idx}"><span>${cmd.label}</span>${hint}</button>`;
         });
         listEl.innerHTML = html;
+        input.setAttribute('aria-activedescendant', `cmd-option-${activeIndex}`);
 
         listEl.querySelectorAll('.cmd-item').forEach(btn => {
+            btn.addEventListener('mousedown', event => event.preventDefault());
             btn.addEventListener('mouseenter', () => {
                 activeIndex = Number(btn.dataset.idx);
                 updateActive();
@@ -180,31 +199,42 @@
         listEl.querySelectorAll('.cmd-item').forEach(btn => {
             const isMatch = Number(btn.dataset.idx) === activeIndex;
             btn.classList.toggle('is-active', isMatch);
+            btn.setAttribute('aria-selected', String(isMatch));
+            if (isMatch) input.setAttribute('aria-activedescendant', btn.id);
             if (isMatch) btn.scrollIntoView({ block: 'nearest' });
         });
     }
 
     function execute(cmd) {
         close();
-        setTimeout(() => cmd.run(), 40);
+        cmd.run();
     }
 
     function open() {
         ensureDOM();
-        lastFocus = document.activeElement;
+        lastFocus = document.activeElement === document.body ? document.getElementById('cmd-trigger') : document.activeElement;
+        for (const child of document.body.children) {
+            if (child === overlay || child.tagName === 'SCRIPT') continue;
+            backgroundState.set(child, child.inert);
+            child.inert = true;
+        }
         input.value = '';
         activeIndex = 0;
         render();
         overlay.classList.add('is-open');
         overlay.setAttribute('aria-hidden', 'false');
-        requestAnimationFrame(() => input.focus());
+        requestAnimationFrame(() => {
+            if (overlay.classList.contains('is-open')) input.focus({ preventScroll: true });
+        });
     }
 
     function close() {
         if (!overlay || !overlay.classList.contains('is-open')) return;
         overlay.classList.remove('is-open');
+        backgroundState.forEach((inert, child) => { child.inert = inert; });
+        backgroundState.clear();
+        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
         overlay.setAttribute('aria-hidden', 'true');
-        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
     }
 
     document.addEventListener('keydown', e => {

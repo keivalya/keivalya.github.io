@@ -941,3 +941,11 @@ a:focus-visible, button:focus-visible {
     section h2 { gap: 10px; margin-bottom: 14px; }
     section h2::after { min-width: 18px; }
 }
+
+/* Keyboard and motion preferences do not change the resting appearance. */
+.hero-deck:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.cmd-list { overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) {
+    body, a, .theme-toggle, .cmd-trigger, .cmd-overlay, .cmd-dialog,
+    .cmd-item, .egg-toast, .company-logo img { transition: none !important; }
+}

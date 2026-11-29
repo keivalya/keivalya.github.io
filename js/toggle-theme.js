@@ -30,8 +30,8 @@ function springEasing(zeta, omega, seconds) {
 
 // The reveal opens on a gently damped spring; the new page and the icon land
 // on a bouncier one.
-const THEME_REVEAL = springEasing(0.75, 8, 0.8);
-const THEME_BOUNCE = springEasing(0.45, 14, 0.8);
+const THEME_REVEAL = springEasing(0.75, 20, 0.32);
+const THEME_BOUNCE = springEasing(0.45, 35, 0.32);
 
 // The theme the running transition is heading to, so a click mid-transition
 // flips from there rather than from whatever the page shows at that instant.
@@ -56,6 +56,9 @@ function toggleTheme(originEvent) {
     document.dispatchEvent(new CustomEvent('theme:toggle', { detail: { dark: nextDark } }));
 
     if (!document.startViewTransition || reduced) {
+        finishActiveTransition();
+        activeTransition = null;
+        pendingDark = null;
         applyTheme(nextDark);
         return;
     }
@@ -82,7 +85,7 @@ function toggleTheme(originEvent) {
     finishActiveTransition();
     pendingDark = nextDark;
     const transition = document.startViewTransition(() => {
-        applyTheme(nextDark);
+        if (activeTransition === transition) applyTheme(nextDark);
     });
     activeTransition = transition;
     const done = () => {
@@ -141,10 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // While a transition runs the page is painted from snapshots, so clicks
         // land on <html> instead of the button. Send clicks on the button's spot
-        // to it, and don't let them start a text selection.
-        document.addEventListener('mousedown', event => {
-            if (activeTransition) event.preventDefault();
-        });
+        // to it without suppressing mouse interactions elsewhere.
         document.addEventListener('click', event => {
             if (!activeTransition || btn.contains(event.target)) return;
             const r = btn.getBoundingClientRect();

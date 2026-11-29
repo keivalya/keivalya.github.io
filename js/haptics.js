@@ -31,7 +31,7 @@
 
     // pattern: [buzz ms, pause ms, buzz ms, ...]
     function pulse(pattern) {
-        if (!touchFirst.matches) return;
+        if (!touchFirst.matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (canVibrate) {
             try { navigator.vibrate(pattern); } catch (e) { /* blocked until the first tap */ }
             return;

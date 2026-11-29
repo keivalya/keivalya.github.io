@@ -17,6 +17,7 @@
     under.removeAttribute('id');
     under.removeAttribute('fetchpriority');
     under.removeAttribute('src');
+    under.decoding = 'async';
     under.alt = '';
     under.setAttribute('aria-hidden', 'true');
     under.classList.add('is-under');
@@ -29,24 +30,6 @@
     // Don't compete with the first paint for bandwidth.
     if (document.readyState === 'complete') preload();
     else addEventListener('load', preload, { once: true });
-
-    // The slot-machine run needs every photo, so fetch them all once the
-    // visitor reaches for the deck.
-    let warmed = null;
-    const cache = [];
-    function warm() {
-        if (!warmed) {
-            warmed = Promise.all(photos.map(([src]) => {
-                const image = new Image();
-                image.src = src;
-                cache.push(image);
-                return image.decode().catch(() => { });
-            }));
-        }
-        return warmed;
-    }
-    deck.addEventListener('pointerenter', () => warm(), { once: true });
-    deck.addEventListener('pointerdown', () => warm(), { once: true });
 
     const bezier = (p, t) => {
         const u = 1 - t;
@@ -100,7 +83,9 @@
     // One card move to photo `next`. With no time (or reduced motion) it swaps.
     async function flip(next, total, onDrop) {
         if (under.getAttribute('src') !== photos[next][0]) under.src = photos[next][0];
-        try { await under.decode(); } catch (e) { /* reveal it anyway */ }
+        // Decode before changing layers so failures leave the visible card intact.
+        await under.decode();
+        if (!under.complete || !under.naturalWidth) throw new Error('Portrait did not load');
         const outgoing = top;
         const incoming = under;
         if (total && !reducedMotion.matches) await tilt(outgoing, incoming, total, onDrop);
@@ -120,35 +105,40 @@
         index = next;
     }
 
-    let busy = false;
-    function finish() {
-        try { sessionStorage.setItem('heroPhotoIdx', String(index)); } catch (e) { }
-        preload();
-        busy = false;
-    }
-
+    let busy = false, pending = null;
     const haptic = name => { if (window.haptics) window.haptics[name](); };
 
-    async function nextPhoto() {
-        if (busy) return;
+    async function request(action) {
+        if (busy) { pending = action; return; }
         busy = true;
-        haptic('photo');
-        await flip(following(index), 700);
-        finish();
+        deck.setAttribute('aria-busy', 'true');
+        try {
+            await action();
+            try { sessionStorage.setItem('heroPhotoIdx', String(index)); } catch (e) { }
+        } catch (e) {
+            window.showSiteToast?.('Photo unavailable. Please try again.');
+        } finally {
+            busy = false;
+            deck.removeAttribute('aria-busy');
+            preload();
+            if (pending) { const next = pending; pending = null; request(next); }
+        }
+    }
+    function nextPhoto() {
+        return request(async () => {
+            haptic('photo');
+            await flip(following(index), 300);
+        });
     }
 
     async function spin() {
-        if (busy) return;
-        busy = true;
-        await warm();
         let target;
         do { target = Math.floor(Math.random() * photos.length); } while (target === index);
         if (reducedMotion.matches) {
             await flip(target, 0, () => haptic('land'));
-            finish();
             return;
         }
-        const flips = 11;
+        const flips = 7;
         let shown = index;
         for (let i = 0; i < flips; i++) {
             let pick = target;
@@ -159,29 +149,34 @@
             }
             // Fast at first, then slowing down like a reel coming to a stop.
             const last = i === flips - 1;
-            await flip(pick, 65 + 535 * Math.pow(i / (flips - 1), 4), () => haptic(last ? 'land' : 'tick'));
+            await flip(pick, 65 + 235 * Math.pow(i / (flips - 1), 4), () => haptic(last ? 'land' : 'tick'));
             shown = pick;
         }
-        finish();
     }
 
-    // Tell a double click from a single one, for mouse and touch alike. A single
-    // click waits briefly so the start of a double-click doesn't also flip a card.
-    let lastClick = 0;
-    let singleTimer = 0;
+    // A first click responds immediately; a second queues the familiar shuffle.
+    let lastClick = -Infinity;
+    deck.setAttribute('role', 'button');
+    deck.tabIndex = 0;
+    deck.setAttribute('aria-label', 'Next portrait photo. Double-click or press Shift+Enter to shuffle.');
     deck.addEventListener('mousedown', event => {
-        if (event.detail > 1) event.preventDefault(); // no text selection on double-click
+        if (event.detail > 1) event.preventDefault();
     });
     deck.addEventListener('click', () => {
         const now = performance.now();
-        clearTimeout(singleTimer);
         if (now - lastClick < 300) {
-            lastClick = 0;
-            spin();
-            return;
+            lastClick = -Infinity;
+            request(spin);
+        } else {
+            lastClick = now;
+            nextPhoto();
         }
-        lastClick = now;
-        singleTimer = setTimeout(nextPhoto, 300);
+    });
+    deck.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (!event.repeat) event.shiftKey ? request(spin) : nextPhoto();
+        }
     });
 
     // The command palette's "Next photo" does a single flip.
