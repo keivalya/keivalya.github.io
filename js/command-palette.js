@@ -23,8 +23,8 @@
         return [
             ...getSections(),
             {
-                group: 'Actions',
-                label: 'Copy email address',
+                group: 'links',
+                label: 'Email',
                 hint: 'keivalyapandya@gmail.com',
                 keywords: 'email mail contact copy',
                 run: () => {
@@ -39,50 +39,50 @@
                 }
             },
             {
-                group: 'Actions',
-                label: 'Open CV / Resume',
+                group: 'links',
+                label: 'CV',
                 hint: 'PDF',
                 keywords: 'cv resume pdf',
                 run: () => window.open('resume.pdf', '_blank', 'noopener')
             },
             {
-                group: 'Actions',
+                group: 'links',
                 label: 'GitHub',
                 hint: '@keivalya',
                 keywords: 'github code repos',
                 run: () => window.open('https://github.com/keivalya', '_blank', 'noopener')
             },
             {
-                group: 'Actions',
-                label: 'Google Scholar',
+                group: 'links',
+                label: 'Scholar',
                 hint: 'Papers',
-                keywords: 'scholar papers citations publications',
+                keywords: 'google scholar papers citations publications',
                 run: () => window.open('https://scholar.google.com/citations?user=Swvp-1MAAAAJ', '_blank', 'noopener')
             },
             {
-                group: 'Actions',
+                group: 'links',
                 label: 'LinkedIn',
                 hint: 'Profile',
                 keywords: 'linkedin work',
                 run: () => window.open('https://linkedin.com/in/keivalya', '_blank', 'noopener')
             },
             {
-                group: 'Actions',
-                label: 'X (Twitter)',
+                group: 'links',
+                label: 'X',
                 hint: '@keivalyap',
                 keywords: 'x twitter social',
                 run: () => window.open('https://x.com/keivalyap', '_blank', 'noopener')
             },
             {
-                group: 'Preferences',
-                label: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+                group: 'settings',
+                label: isDark ? 'Light mode' : 'Dark mode',
                 hint: 'Theme',
                 keywords: 'theme dark light mode appearance',
                 run: () => { if (typeof toggleTheme === 'function') toggleTheme(); }
             },
             {
-                group: 'Preferences',
-                label: 'Switch portrait photo',
+                group: 'settings',
+                label: 'Next photo',
                 hint: 'Hero',
                 keywords: 'photo portrait picture avatar randomize',
                 run: () => { if (typeof window.cycleHeroPhoto === 'function') window.cycleHeroPhoto(); }
@@ -99,7 +99,6 @@
             <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
                 <div class="cmd-head">
                     <input type="text" class="cmd-input" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" aria-label="Search commands">
-                    <kbd class="cmd-kbd">ESC</kbd>
                 </div>
                 <div class="cmd-list" role="listbox"></div>
             </div>
@@ -155,11 +154,9 @@
         }
 
         let html = '';
-        let lastGroup = '';
         filtered.forEach((cmd, idx) => {
-            if (cmd.group && cmd.group !== lastGroup) {
-                lastGroup = cmd.group;
-                html += `<div class="cmd-group">${cmd.group}</div>`;
+            if (idx > 0 && cmd.group !== filtered[idx - 1].group) {
+                html += '<div class="cmd-divider" role="separator"></div>';
             }
             const active = idx === activeIndex ? ' is-active' : '';
             const hint = cmd.hint ? `<span class="cmd-hint">${cmd.hint}</span>` : '';
