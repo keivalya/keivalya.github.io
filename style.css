@@ -181,6 +181,18 @@ section {
     z-index: 9999;
 }
 
+/* Where the browser allows it, let clicks through to the page while the theme
+   transition runs (toggle-theme.js routes them to the button otherwise). */
+::view-transition {
+    pointer-events: none;
+}
+
+.theme-toggle,
+.cmd-trigger {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 /* ---------- Hero ---------- */
 .hero {
     display: flex;
