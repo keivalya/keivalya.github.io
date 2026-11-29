@@ -69,8 +69,9 @@
     });
 
     // Pull the top card out along a small arc with a 5° tilt, drop it behind
-    // the deck, and slide it back in underneath. `total` is the whole move in ms.
-    async function tilt(outgoing, incoming, total) {
+    // the deck, and slide it back in underneath. `total` is the whole move in ms;
+    // `onDrop` runs the moment the card goes behind the deck.
+    async function tilt(outgoing, incoming, total, onDrop) {
         const w = deck.clientWidth;
         const angle = 5;
         // Control points (x and y, in px) of the two spline segments.
@@ -87,6 +88,7 @@
         place(incoming, 0, 0, 0, 0.97);
         outgoing.classList.add('is-under');
         incoming.classList.remove('is-under');
+        if (onDrop) onDrop();
         await tween(total * 0.6, t => {
             const e = easeInOut(t);
             place(outgoing, bezier(backX, e), bezier(backY, e), angle * (1 - e), 1 - 0.03 * e);
@@ -96,12 +98,13 @@
     }
 
     // One card move to photo `next`. With no time (or reduced motion) it swaps.
-    async function flip(next, total) {
+    async function flip(next, total, onDrop) {
         if (under.getAttribute('src') !== photos[next][0]) under.src = photos[next][0];
         try { await under.decode(); } catch (e) { /* reveal it anyway */ }
         const outgoing = top;
         const incoming = under;
-        if (total && !reducedMotion.matches) await tilt(outgoing, incoming, total);
+        if (total && !reducedMotion.matches) await tilt(outgoing, incoming, total, onDrop);
+        else if (onDrop) onDrop();
 
         outgoing.classList.add('is-under');
         incoming.classList.remove('is-under');
@@ -124,10 +127,13 @@
         busy = false;
     }
 
+    const haptic = name => { if (window.haptics) window.haptics[name](); };
+
     async function nextPhoto() {
         if (busy) return;
         busy = true;
-        await flip(following(index), 700);
+        haptic('lift');
+        await flip(following(index), 700, () => haptic('drop'));
         finish();
     }
 
@@ -138,7 +144,7 @@
         let target;
         do { target = Math.floor(Math.random() * photos.length); } while (target === index);
         if (reducedMotion.matches) {
-            await flip(target, 0);
+            await flip(target, 0, () => haptic('land'));
             finish();
             return;
         }
@@ -152,7 +158,8 @@
                 while (pick === shown || (i === flips - 2 && pick === target));
             }
             // Fast at first, then slowing down like a reel coming to a stop.
-            await flip(pick, 65 + 535 * Math.pow(i / (flips - 1), 4));
+            const last = i === flips - 1;
+            await flip(pick, 65 + 535 * Math.pow(i / (flips - 1), 4), () => haptic(last ? 'land' : 'tick'));
             shown = pick;
         }
         finish();
