@@ -22,7 +22,7 @@
         '%cHey, you opened the console. 👋',
         'font-size:14px;font-weight:600'
     );
-    console.log('Since you are here: press ↑ ↓ K V, type "vla", "wam", "rl" or "sudo", double-click my photo, or flip the theme a lot.');
+    console.log('Since you are here: press ↑ ↓ K V, type "vla", "wam", "rl" or "sudo", double-click my photo, or flip the theme 3 times fast.');
 
     // 2. ↑ ↓ K V (a short Konami code) -> a little robot rolls across the screen.
     // 3. Typing "vla", "wam", "rl" or "sudo" anywhere -> a one-liner.
@@ -70,20 +70,18 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
-        // 6. Flip the theme switch a lot.
-        var themeBtn = document.getElementById('theme-toggle');
+        // 6. Flip the theme 3 times fast. toggle-theme.js announces every flip,
+        //    including clicks that land mid-transition.
         var flips = [];
-        if (themeBtn) {
-            themeBtn.addEventListener('click', function () {
-                var now = Date.now();
-                flips = flips.filter(function (t) { return now - t < 3000; });
-                flips.push(now);
-                if (flips.length >= 5) {
-                    flips = [];
-                    toast('Can\'t decide? Same with my learning rates.');
-                }
-            });
-        }
+        document.addEventListener('theme:toggle', function () {
+            var now = Date.now();
+            flips = flips.filter(function (t) { return now - t < 2000; });
+            flips.push(now);
+            if (flips.length >= 3) {
+                flips = [];
+                toast('Can\'t decide? Same with my learning rates.');
+            }
+        });
 
         // 5. Double-click the little headline to reroll it.
         var note = document.getElementById('bio-text');
