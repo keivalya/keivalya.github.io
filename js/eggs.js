@@ -22,11 +22,11 @@
         '%cHey, you opened the console. 👋',
         'font-size:14px;font-weight:600'
     );
-    console.log('Since you are here: try the Konami code, type "vla", "wam", "rl" or "sudo", double-click my photo, or flip the theme a lot.');
+    console.log('Since you are here: press ↑ ↓ K V, type "vla", "wam", "rl" or "sudo", double-click my photo, or flip the theme a lot.');
 
-    // 2. Konami code -> a little robot rolls across the screen.
+    // 2. ↑ ↓ K V (a short Konami code) -> a little robot rolls across the screen.
     // 3. Typing "vla", "wam", "rl" or "sudo" anywhere -> a one-liner.
-    var konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    var code = ['ArrowUp', 'ArrowDown', 'k', 'v'];
     var pos = 0, typed = '';
     var words = {
         vla: 'VLA: Vision → Language → Action. Pixels and words in, robot motions out.',
@@ -39,9 +39,11 @@
         var t = e.target;
         if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
 
+        // Holding Shift for a capital K or V shouldn't break the sequence.
+        if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
         var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        pos = key === konami[pos] ? pos + 1 : (key === konami[0] ? 1 : 0);
-        if (pos === konami.length) {
+        pos = key === code[pos] ? pos + 1 : (key === code[0] ? 1 : 0);
+        if (pos === code.length) {
             pos = 0;
             var bot = document.createElement('div');
             bot.className = 'egg-robot';
