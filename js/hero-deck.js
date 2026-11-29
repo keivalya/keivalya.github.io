@@ -132,8 +132,8 @@
     async function nextPhoto() {
         if (busy) return;
         busy = true;
-        haptic('lift');
-        await flip(following(index), 700, () => haptic('drop'));
+        haptic('photo');
+        await flip(following(index), 700);
         finish();
     }
 

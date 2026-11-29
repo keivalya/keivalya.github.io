@@ -45,10 +45,10 @@
         }
     }
 
+    // iOS only has one kind of tick, so cues differ by rhythm as well as length.
     window.haptics = {
-        tap: () => pulse([12]),             // a button press
-        lift: () => pulse([8]),             // the photo card leaves the deck
-        drop: () => pulse([18]),            // ...and drops behind it
+        tap: () => pulse([10, 45, 10]),     // a button press: a quick "ti-tick"
+        photo: () => pulse([26]),           // a photo switch: one fuller pulse
         tick: () => pulse([8]),             // one card flying past in a shuffle
         land: () => pulse([18, 70, 28])     // the shuffle stops: ta-dum
     };
