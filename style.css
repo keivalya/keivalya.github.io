@@ -332,7 +332,7 @@ section {
 .featured-project {
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 14px;
+    padding: 10px 14px;
     transition: border-color 0.2s;
 }
 
