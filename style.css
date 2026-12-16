@@ -171,30 +171,56 @@ section {
     }
 }
 
+/* ---------- Theme button (glass lens: moon -> eclipse -> sun) ----------
+   At rest it's a quiet outlined moon (dark) or sun (light). While it switches,
+   js/toggle-theme.js fades the glass lens in over it, swells the lens and
+   morphs the glyph, then lets the lens fade back into the outline. It also sets
+   data-look when the button itself should change theme; without it the body
+   class decides, so the first paint is already right. */
 .theme-toggle {
-    width: 30px;
-    height: 30px;
+    --tt-size: 30px;
+    --tt-r: calc(var(--tt-size) * 0.2); /* glyph radius: the moon is 12px across */
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--tt-size);
+    height: var(--tt-size);
     padding: 0;
-    display: inline-flex;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    /* Keeps the button live, above the page snapshots, while the theme spreads. */
+    view-transition-name: theme-toggle;
+}
+
+.tt-rest,
+.tt-live,
+.tt-glass,
+.tt-glass::before,
+.tt-glass::after,
+.tt-lens {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+
+/* The resting button: a thin ring around a line icon. */
+.tt-rest {
+    display: flex;
     align-items: center;
     justify-content: center;
     border: 1px solid var(--line);
-    border-radius: 50%;
-    background: transparent;
     color: var(--muted);
-    cursor: pointer;
-    transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.25s ease;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
-.theme-toggle:hover {
-    color: var(--text);
-    border-color: var(--muted);
-    background: var(--surface);
-}
-
-.theme-toggle svg {
-    width: 15px;
-    height: 15px;
+/* The old 15px icons, drawn in a 16px box (see the viewBox in index.html) so
+   they land on whole pixels and sit dead centre. */
+.tt-rest svg {
+    width: 16px;
+    height: 16px;
     stroke: currentColor;
     fill: none;
     stroke-width: 1.8;
@@ -202,17 +228,183 @@ section {
     stroke-linejoin: round;
 }
 
-.light-mode .theme-toggle .icon-sun { display: none; }
-.dark-mode .theme-toggle .icon-moon { display: none; }
+.tt-rest .icon-sun { display: none; }
+body.light-mode .theme-toggle:not([data-look="dark"]) .tt-rest .icon-sun,
+.theme-toggle[data-look="light"] .tt-rest .icon-sun { display: block; }
+body.light-mode .theme-toggle:not([data-look="dark"]) .tt-rest .icon-moon,
+.theme-toggle[data-look="light"] .tt-rest .icon-moon { display: none; }
 
-/* Circular View Transition for theme switch */
+.theme-toggle:not(.is-animating):hover .tt-rest {
+    color: var(--text);
+    border-color: var(--muted);
+    background: var(--surface);
+}
+
+/* The animated lens, hidden until a switch starts. */
+.tt-live {
+    z-index: 1;
+    opacity: 0;
+}
+
+.tt-glass::before,
+.tt-glass::after {
+    content: "";
+    transition: opacity 0.45s ease;
+}
+
+/* Dark glass: a clear lens with a fine bright rim, a soft top sheen and the
+   diagonal reflection across its lower right. Opaque, so the page changing
+   behind it doesn't show through before the button itself turns. */
+.tt-glass::before {
+    background:
+        radial-gradient(85% 60% at 50% 4%, rgba(255, 255, 255, 0.15), transparent 70%),
+        linear-gradient(152deg, transparent 52%, rgba(255, 255, 255, 0.09) 64%, rgba(255, 255, 255, 0.03) 80%, transparent 92%),
+        radial-gradient(circle, #1b1b1b 50%, #0f0f0f);
+    box-shadow:
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.62),
+        inset 0.5px 1px 1px -0.5px rgba(255, 255, 255, 0.55),
+        inset -0.5px -1px 1.5px -0.5px rgba(255, 255, 255, 0.2),
+        inset 0 0 4px 1px rgba(0, 0, 0, 0.5),
+        0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Light glass: frosted silver with a fine bevel. */
+.tt-glass::after {
+    opacity: 0;
+    background:
+        radial-gradient(75% 55% at 34% 14%, rgba(255, 255, 255, 0.95), transparent 70%),
+        linear-gradient(160deg, #fdfdfc 0%, #efeeeb 50%, #dfddd9 100%);
+    box-shadow:
+        0 0 0 0.5px rgba(40, 36, 32, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+        inset 0.5px 1px 1px -0.5px #fff,
+        inset -0.5px -1px 1.5px -0.5px rgba(0, 0, 0, 0.18),
+        0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+/* While it swells the lens reads thicker: darker toward the edge, brighter
+   along the rim. js/toggle-theme.js fades this in. */
+.tt-lens {
+    z-index: 1;
+    opacity: 0;
+    box-shadow:
+        inset 0 0 5px 1px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0.5px rgba(255, 236, 205, 0.45);
+}
+
+/* 20px across, matching its viewBox, so it lands on whole pixels too: Chrome
+   snaps an inline SVG to the pixel grid, which would shift it off the icon. */
+.tt-glyph {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--tt-r) * 10 / 3);
+    height: calc(var(--tt-r) * 10 / 3);
+    margin: calc(var(--tt-r) * -5 / 3) 0 0 calc(var(--tt-r) * -5 / 3);
+    overflow: visible;
+}
+
+.tt-moon { fill: #f6f1e7; }
+.tt-core { fill: #15110e; transition: fill 0.5s ease; }
+.tt-rays {
+    fill: none;
+    stroke: #efe7d8;
+    stroke-width: 0.13;
+    stroke-linecap: round;
+    transition: stroke 0.3s ease;
+}
+
+/* Resting glyph: a moon in the dark, a sun in the light. */
+.tt-core,
+.tt-rays,
+.tt-corona,
+.tt-glint { opacity: 0; }
+body.light-mode .tt-core,
+body.light-mode .tt-rays { opacity: 1; }
+body.light-mode .tt-moon { opacity: 0; }
+
+/* Light look: during a switch the script decides when the button itself
+   changes theme; otherwise the body class does. */
+body.light-mode .theme-toggle:not([data-look="dark"]) .tt-glass::before,
+.theme-toggle[data-look="light"] .tt-glass::before { opacity: 0; }
+
+body.light-mode .theme-toggle:not([data-look="dark"]) .tt-glass::after,
+.theme-toggle[data-look="light"] .tt-glass::after { opacity: 1; }
+
+body.light-mode .theme-toggle:not([data-look="dark"]) .tt-lens,
+.theme-toggle[data-look="light"] .tt-lens {
+    box-shadow:
+        inset 0 0 4px 1px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.9);
+}
+
+body.light-mode .theme-toggle:not([data-look="dark"]) .tt-core,
+.theme-toggle[data-look="light"] .tt-core { fill: #383431; }
+
+body.light-mode .theme-toggle:not([data-look="dark"]) .tt-rays,
+.theme-toggle[data-look="light"] .tt-rays { stroke: #34302c; }
+
+/* The eclipse dims the whole page for a moment (js/toggle-theme.js). */
+.tt-eclipse {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: #000;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Theme view transition: the new theme spreads out of the button with a
+   soft edge (to light), or the old one draws back into it (to dark). The mask
+   size and position are animated from js/toggle-theme.js. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
 }
-::view-transition-new(root) {
-    z-index: 9999;
+
+.tt-vt-in::view-transition-new(root),
+.tt-vt-out::view-transition-old(root) {
+    z-index: 2;
+    -webkit-mask-image: radial-gradient(closest-side, #000 45%, rgba(0, 0, 0, 0.9) 56%, rgba(0, 0, 0, 0.65) 67%, rgba(0, 0, 0, 0.35) 78%, rgba(0, 0, 0, 0.1) 89%, transparent);
+    mask-image: radial-gradient(closest-side, #000 45%, rgba(0, 0, 0, 0.9) 56%, rgba(0, 0, 0, 0.65) 67%, rgba(0, 0, 0, 0.35) 78%, rgba(0, 0, 0, 0.1) 89%, transparent);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+
+.tt-vt-in::view-transition-new(root) {
+    -webkit-mask-size: 0 0;
+    mask-size: 0 0;
+}
+
+.tt-vt-out::view-transition-old(root) {
+    -webkit-mask-size: 400vmax 400vmax;
+    mask-size: 400vmax 400vmax;
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
+}
+
+.tt-vt-out::view-transition-new(root) { z-index: 1; }
+
+::view-transition-group(theme-toggle) {
+    animation: none;
+    z-index: 3;
+}
+
+::view-transition-old(theme-toggle) {
+    animation: none;
+    opacity: 0;
+}
+
+::view-transition-new(theme-toggle) { animation: none; }
+
+/* The page snapshots should show the new colors at once, not mid-fade. */
+.tt-vt-in body,
+.tt-vt-out body,
+.tt-vt-in body *:not(.theme-toggle, .theme-toggle *),
+.tt-vt-out body *:not(.theme-toggle, .theme-toggle *) {
+    transition: none !important;
 }
 
 /* Where the browser allows it, let clicks through to the page while the theme
@@ -947,5 +1139,7 @@ a:focus-visible, button:focus-visible {
 .cmd-list { overscroll-behavior: contain; }
 @media (prefers-reduced-motion: reduce) {
     body, a, .theme-toggle, .cmd-trigger, .cmd-overlay, .cmd-dialog,
-    .cmd-item, .egg-toast, .company-logo img { transition: none !important; }
+    .cmd-item, .egg-toast, .company-logo img,
+    .tt-rest, .tt-glass, .tt-glass::before, .tt-glass::after,
+    .tt-core, .tt-rays { transition: none !important; }
 }

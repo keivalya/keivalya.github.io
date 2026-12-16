@@ -110,14 +110,60 @@
                 <path d="M20 20l-4.2-4.2"></path>
             </svg>
         </button>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
-            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-            </svg>
+        <!-- Theme button. At rest it's a plain outlined icon; while it switches,
+             js/toggle-theme.js fades in the glass lens and drives the moon ->
+             eclipse -> sun glyph inside it. -->
+        <button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+            <span class="tt-rest" aria-hidden="true">
+                <svg class="icon-moon" viewBox="-0.8 -0.8 25.6 25.6">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="icon-sun" viewBox="-0.8 -0.8 25.6 25.6">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                </svg>
+            </span>
+            <span class="tt-live" aria-hidden="true">
+                <span class="tt-glass"><span class="tt-lens"></span></span>
+                <svg class="tt-glyph" viewBox="-1.66667 -1.66667 3.33333 3.33333">
+                    <defs>
+                        <mask id="tt-bite" maskUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+                            <rect x="-1.6" y="-1.6" width="3.2" height="3.2" fill="#fff"></rect>
+                            <circle class="tt-bite" cx=".2633" cy="-.2633" r=".7823" fill="#000"></circle>
+                        </mask>
+                        <radialGradient id="tt-corona-fill">
+                            <stop offset=".6" stop-color="#ffe2b0" stop-opacity="0"></stop>
+                            <stop offset=".69" stop-color="#ffe2b0" stop-opacity=".4"></stop>
+                            <stop offset=".79" stop-color="#ffcf8c" stop-opacity=".15"></stop>
+                            <stop offset="1" stop-color="#ffcf8c" stop-opacity="0"></stop>
+                        </radialGradient>
+                        <radialGradient id="tt-glint-fill">
+                            <stop offset="0" stop-color="#fff"></stop>
+                            <stop offset=".25" stop-color="#fff6e2" stop-opacity=".85"></stop>
+                            <stop offset=".6" stop-color="#ffd9a0" stop-opacity=".25"></stop>
+                            <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"></stop>
+                        </radialGradient>
+                    </defs>
+                    <circle class="tt-corona" r="1.45" fill="url(#tt-corona-fill)"></circle>
+                    <circle class="tt-core" r=".56"></circle>
+                    <g class="tt-rays">
+                        <line x1=".79" y1="0" x2="1.16" y2="0"></line>
+                        <line x1=".5586" y1=".5586" x2=".8202" y2=".8202"></line>
+                        <line x1="0" y1=".79" x2="0" y2="1.16"></line>
+                        <line x1="-.5586" y1=".5586" x2="-.8202" y2=".8202"></line>
+                        <line x1="-.79" y1="0" x2="-1.16" y2="0"></line>
+                        <line x1="-.5586" y1="-.5586" x2="-.8202" y2="-.8202"></line>
+                        <line x1="0" y1="-.79" x2="0" y2="-1.16"></line>
+                        <line x1=".5586" y1="-.5586" x2=".8202" y2="-.8202"></line>
+                    </g>
+                    <circle class="tt-moon" r="1" mask="url(#tt-bite)"></circle>
+                    <g class="tt-glint" transform="translate(.6 -.76)">
+                        <circle r=".32" fill="url(#tt-glint-fill)"></circle>
+                        <ellipse rx=".42" ry=".035" fill="url(#tt-glint-fill)"></ellipse>
+                        <circle r=".06" fill="#fff"></circle>
+                    </g>
+                </svg>
+            </span>
         </button>
     </div>
     <header class="hero container">
