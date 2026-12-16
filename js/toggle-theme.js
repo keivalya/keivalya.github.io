@@ -89,15 +89,15 @@
     const TO_LIGHT = {
         toLight: true,
         end: 3,
-        flip: 1.85,   // the page starts to light up from the button
-        look: 1.88,   // the button's own glass turns light
+        flip: 0.6,    // the page starts to light up from the button as the eclipse forms
+        look: 1.88,   // the button's own glass turns light as the sun bursts
         lift: ramp([[0, 0], [0.35, 1], [2, 1.15], [2.6, 1], [3, 0]]),
         m: curve([[0.3, 0], [0.4, 0.12], [0.53, 0.45], [0.67, 0.72], [0.8, 0.9], [0.95, 1]]),
         s: curve([[1.73, 0], [1.83, 0.2], [1.93, 0.4], [2.05, 0.55], [2.15, 0.65], [2.25, 0.75], [2.6, 1]]),
         glint: ramp([[1.1, 0], [1.4, 1], [1.5, 1], [1.75, 0]]),
         glintSpan: [1.1, 1.75],
         glintAngle: [-50, -5],
-        dim: ramp([[0.05, 0], [0.95, 0.55]]), // the sky darkens as the moon covers the sun
+        dim: ramp([[0.05, 0], [0.6, 0.45]]), // the sky darkens as the moon covers the sun, until the light comes
         phase: [[0, 0], [0.3, 0.5], [0.95, 1], [1.73, 2], [2.6, 3], [3, 4]],
         reveal: { duration: 0.85, easing: 'cubic-bezier(.2, .2, .6, 1)' }
     };
