@@ -2,9 +2,9 @@
 // lens fades in over it; inside, the moon slips into a solar eclipse and
 // bursts into a sun (or the sun dims back through the eclipse into a moon),
 // the new theme spreads out of the button across the page, and the lens fades
-// back into the outline. Each
-// stage keeps the length measured frame by frame from the reference recording;
-// SPEED scales them all at once (2 = twice as fast).
+// back into the outline. Each glyph stage keeps the length measured frame by
+// frame from the reference recording; the page itself changes faster (reveal
+// and dim). SPEED scales everything at once (2 = twice as fast).
 (() => {
     const SPEED = 1;
     const BLEND_MS = 280;   // how long a mid-switch reversal takes to settle onto the new path
@@ -97,9 +97,9 @@
         glint: ramp([[1.1, 0], [1.4, 1], [1.5, 1], [1.75, 0]]),
         glintSpan: [1.1, 1.75],
         glintAngle: [-50, -5],
-        dim: ramp([[0.05, 0], [1.4, 0.55]]), // the sky darkens as the moon covers the sun
+        dim: ramp([[0.05, 0], [0.95, 0.55]]), // the sky darkens as the moon covers the sun
         phase: [[0, 0], [0.3, 0.5], [0.95, 1], [1.73, 2], [2.6, 3], [3, 4]],
-        reveal: { duration: 1.45, easing: 'cubic-bezier(.2, .2, .6, 1)' }
+        reveal: { duration: 0.85, easing: 'cubic-bezier(.2, .2, .6, 1)' }
     };
 
     const TO_DARK = {
@@ -113,9 +113,9 @@
         glint: ramp([[1.3, 0], [1.5, 1], [1.6, 1], [1.85, 0]]),
         glintSpan: [1.3, 1.85],
         glintAngle: [-50, -10],
-        dim: ramp([[1.15, 0], [1.65, 0.42], [1.95, 0.42], [2.95, 0]]),
+        dim: ramp([[1.1, 0], [1.4, 0.42], [1.95, 0.42], [2.45, 0]]), // lifts as the moon comes back
         phase: [[0, 4], [0.7, 3], [1.32, 2], [2.15, 1], [2.55, 0.5], [2.95, 0]],
-        reveal: { duration: 1.3, easing: 'cubic-bezier(.25, .5, .5, 1)' }
+        reveal: { duration: 0.8, easing: 'cubic-bezier(.25, .5, .5, 1)' }
     };
 
     for (const tl of [TO_LIGHT, TO_DARK]) {
