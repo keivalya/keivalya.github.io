@@ -26,17 +26,17 @@ I am a researcher and developer passionate about **Human-Robot Interaction (HRI)
 ## Work & Research
 
 ### **Northeastern University**  
-*January 2025 - Present*  
+*Jan '25 - Dec '26*  
 - **Khoury Research Apprentice**: Conducting fully-funded Master's research on **Human-Robot Interaction** and **Vision-Language-Action Modeling** at the **People and Robot Collaborative Systems (PARCS) Lab** under Prof. Zhi Tan.  
 - **Graduate Teaching Assistant**: Assisting in **CS5180: Reinforcement Learning and Sequential Decision Making** for Spring 2025.
 
 ### **Birla Vishvakarma Mahavidyalaya**  
-*December 2023 - August 2024*  
+*Dec '23 - Aug '24*  
 - **Junior Research Fellow**: Developed a modular control system using **OPC-UA** for AMRs and workstations, optimized unmanned assembly lines, and built an AI-driven website for the **Center of Excellence in Digital Manufacturing**.  
 - **Mentor**: Guided 15 interns during the **Smart Manufacturing Winter Internship 2023-2024**.
 
 ### **Indian Space Research Organisation (ISRO)**  
-*December 2022 - June 2023*  
+*Dec '22 - Jun '23*  
 - **Researcher**: Developed a **Deep Neural Network** for automated land-use classification of satellite images and engineered a **Digital Twin** of a Thermo-Vacuum Chamber with Quantum Payload.
 
 ---
@@ -44,12 +44,12 @@ I am a researcher and developer passionate about **Human-Robot Interaction (HRI)
 ## Education
 
 ### **Northeastern University**  
-*Sep 2024 - Dec 2026*  
+*Sep '24 - Dec '26*  
 - **Master of Science in Robotics (Computer Science)**: Focused on **Deep Learning**, **Reinforcement Learning**, **Mobile Robotics**, and **Master's Research**.  
 - **GPA**: 4.0/4.0.
 
 ### **Birla Vishvakarma Mahavidyalaya**  
-*Aug 2019 - Jun 2023*  
+*Aug '19 - Jun '23*  
 - **Bachelor of Technology - Mechanical Engineering**: Specialized in **Robotics** and **AI Applications**.  
 - **GPA**: 3.6/4.0.
 
